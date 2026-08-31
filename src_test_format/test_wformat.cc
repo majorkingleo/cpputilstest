@@ -137,6 +137,7 @@ int main( int argc, char **argv )
 		TEST( format( "%c", (unsigned short)35 ),       sprintf( buffer, "%c", (unsigned short)35 ) );
 		TEST( format( "Schaß %d", 35 ), 				sprintf( buffer, "Schaß %d", 35 ) );
 		TEST( format( "% 10s", "HALLO" ),               sprintf( buffer, "% 10s", "HALLO" ) );
+		TEST( format( "%-10s", "HALLO" ),               sprintf( buffer, "%-10s", "HALLO" ) );
 
 		std::cout << std::endl;
 

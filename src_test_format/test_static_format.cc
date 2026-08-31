@@ -4,13 +4,9 @@
 #include <stdio.h>
 #include <arg.h>
 
-std::string demangle( const std::string & name );
-
 #include "static_format.h"
 #include <ColoredOutput.h>
 #include <OutDebug.h>
-
-#include <cxxabi.h>
 
 using namespace Tools;
 
@@ -26,69 +22,6 @@ static ColoredOutput colored_output;
 	 std::cout <<  colored_output.color_output( colored_output.RED, "false" ); \
  std::cout << std::endl;
 
-
-
-std::string demangle( const std::string & name )
-{
-	int status = 0;
-	char* realname = abi::__cxa_demangle(name.c_str(), NULL, NULL, &status);
-
-	std::string ret = realname;
-	free(realname);
-	return ret;
-}
-
-#if 0
-template <class T>
-struct RealArg
-{
-	std::remove_reference<T>::type *value;
-
-
-};
-
-// https://stackoverflow.com/a/62089731/20079418
-
-// end of recursive call: tuple is forwared using `type`
-template <typename T, typename... Ts>
-struct unique_impl {using type = T;};
-
-// recursive call: 1. Consumes the first type of the variadic arguments,
-//                    if not repeated add it to the tuple.
-//                 2. Call this again with the rest of arguments
-template <template<class...> class Tuple, typename... Ts, typename U, typename... Us>
-struct unique_impl<Tuple<Ts...>, U, Us...>
-    : std::conditional_t<(std::is_same_v<RealArg<U>, Ts> || ...) // but pack the type in RealArg class
-                       , unique_impl<Tuple<Ts...>, Us...>
-                       , unique_impl<Tuple<Ts..., RealArg<U>>, Us...>> {}; // but pack the type in RealArg class
-
-// forward definition
-template <class Tuple>
-struct unique_tuple;
-
-// class specialization so that tuple arguments can be extracted from type
-template <template<class...>class Tuple, typename... Ts>
-struct unique_tuple<Tuple<Ts...>> : public unique_impl<Tuple<>, Ts...> {};
-
-
-
-template<typename ...T>
-void add( T&& ...t )
-{
-	//using variant = typename pack_variant<T...>::type;
-	using variant = unique_tuple<std::variant<T...>>::type;
-	using vector = Tools::static_vector<variant,20>;
-
-	vector v;
-
-	int status = 0;
-
-	//std::cout << typeid(variant).name() << std::endl;
-	std::cout << demangle(typeid(variant).name()) << std::endl;
-	std::cout << "\n";
-	std::cout << demangle(typeid(vector).name()) << std::endl;
-}
-#endif
 int main( int argc, char **argv )
 {
 
@@ -132,52 +65,7 @@ int main( int argc, char **argv )
 
   char buffer[250];
   std::string aa, bb;
-#if 0
-  add( "x", std::string("x") );
 
-  // add( std::string("x") );
-/*
-  add( 1 ); //, 2, std::string() );
-  */
-  /*
-  add( 1, 2 );
-  add( 1, 2, std::string("x") );
-  add( 1, 2, "x" );
-  add( 1, 2, std::string(), 1.5 );
-  add( 1, 2, std::string(), 1.5, std::string(), 1, 3 );
-	*/
-  return 0;
-#endif
-
-#if 0
-  using T = Tools::StaticFormat::RealArg<const char*>;
-
-  T t( "hello" );
-
-
-  std::variant<T> v( "hello" );
-#endif
-
-/*
-  using T = Tools::StaticFormat::RealArg<const int*>;
-
-  	int x;
-    T t(  &x );
-
-
-    std::variant<T,double> v( t );
-*/
-
-
-  //std::cout << static_format<20>("test %d %s %f","x", std::string("y"), 1) << std::endl;
-
-  //std::cout << static_format<20>("test %d %s %f", "y" ) << std::endl;
-
-  //std::cout << static_format<20> ("%.3s", "HALLO" ) << std::endl;
-
-
-
-  // std::cout << static_format<100>("\twait:                         % 9d\n", 9 ) << std::endl;
   std::cout << static_format<20>("% 10s", "HALLO" ) << std::endl;
 
 
@@ -230,6 +118,7 @@ int main( int argc, char **argv )
       TEST( (static_format<20>( "% 4.0f%%", (float)23.5 )),  	   sprintf( buffer, "% 4.0f%%", (float)23.5 ) );
       TEST( (static_format<20>( "% 9d", 51 )), 	  				   sprintf( buffer, "% 9d", 51 ) );
       TEST( (static_format<20>("% 10s", "HALLO" )),                sprintf( buffer, "% 10s", "HALLO" ) );
+      TEST( (static_format<20>("%-10s", "HALLO" )),                sprintf( buffer, "%-10s", "HALLO" ) );
 
       std::cout << std::endl;
 
