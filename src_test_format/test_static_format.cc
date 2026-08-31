@@ -7,20 +7,30 @@
 #include "static_format.h"
 #include <ColoredOutput.h>
 #include <OutDebug.h>
+#include <ColBuilder.h>
 
 using namespace Tools;
 
 static ColoredOutput colored_output;
 
 #define TEST( a, b ) \
- aa = a; b; \
- bb = buffer; \
- std::cout << aa << "\t==\t" << bb << "\t: "; \
- if( aa == bb ) \
-	 std::cout << colored_output.color_output( colored_output.GREEN, "true" ); \
- else \
-	 std::cout <<  colored_output.color_output( colored_output.RED, "false" ); \
- std::cout << std::endl;
+ do { \
+   aa = a; \
+   b; \
+   bb = buffer; \
+   idx++; \
+   const bool ok = (aa == bb); \
+   col.addColData( COL_IDX, format( "% 2d", idx ) ); \
+   col.addColData( COL_TEST, #a ); \
+   col.addColData( COL_RESULT, aa ); \
+   col.addColData( COL_EXPECTED, bb ); \
+   if( ok ) { \
+     col.addColData( COL_TEST_RES, colored_output.color_output( colored_output.GREEN, "succeeded" ) ); \
+   } else { \
+     col.addColData( COL_TEST_RES, colored_output.color_output( colored_output.RED, "failed" ) ); \
+     something_failed = true; \
+   } \
+ } while(0)
 
 int main( int argc, char **argv )
 {
@@ -65,6 +75,16 @@ int main( int argc, char **argv )
 
   char buffer[250];
   std::string aa, bb;
+  ColBuilder col;
+
+  const int COL_IDX      = col.addCol( "Idx" );
+  const int COL_TEST     = col.addCol( "Test" );
+  const int COL_RESULT   = col.addCol( "Result" );
+  const int COL_EXPECTED = col.addCol( "Expected" );
+  const int COL_TEST_RES = col.addCol( "Test Result" );
+
+  unsigned idx = 0;
+  bool something_failed = false;
 
   std::cout << static_format<20>("% 10s", "HALLO" ) << std::endl;
 
@@ -120,7 +140,13 @@ int main( int argc, char **argv )
       TEST( (static_format<20>("% 10s", "HALLO" )),                sprintf( buffer, "% 10s", "HALLO" ) );
       TEST( (static_format<20>("%-10s", "HALLO" )),                sprintf( buffer, "%-10s", "HALLO" ) );
 
-      std::cout << std::endl;
+      std::cout << col.toString() << std::endl;
+
+      if( something_failed ) {
+        std::cout << "Complete result: " << colored_output.color_output( colored_output.RED, "FAILED!!" ) << std::endl;
+      } else {
+        std::cout << "Complete result: " << colored_output.color_output( colored_output.GREEN, "succeeded" ) << std::endl;
+      }
 
 #if __cpp_exceptions > 0
   } catch( std::exception & error ) {

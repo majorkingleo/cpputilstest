@@ -147,22 +147,26 @@ common_libcommon_a_SOURCES=\
 	common/ColBuilder.cc
 
 test_format_LDADD = cpputils/cpputilsshared/cpputilsformat/libcpputilsformat.a \
-	cpputils/io/libcpputilsio.a
+	cpputils/io/libcpputilsio.a \
+	common/libcommon.a
 
 test_format11_LDADD = cpputils/cpputilsshared/cpputilsformat/libcpputilsformat.a \
-	cpputils/io/libcpputilsio.a
+	cpputils/io/libcpputilsio.a \
+	common/libcommon.a
 
 test_format98_LDADD = cpputils/cpputilsshared/cpputilsformat/libcpputilsformat.a \
 	cpputils/io/libcpputilsio.a
 
 test_wformat_LDADD = cpputils/cpputilsshared/cpputilsformat/libcpputilsformat.a \
 	cpputils/io/libcpputilsio.a \
-	cpputils/cpputilsshared/libcpputilsshared.a
+	cpputils/cpputilsshared/libcpputilsshared.a \
+	common/libcommon.a
 
 test_static_format_LDADD = \
 	cpputils/io/libcpputilsio.a \
 	cpputils/cpputilsshared/libcpputilsshared.a \
-	cpputils/cpputilsshared/cpputilsformat/libcpputilsformat.a
+	cpputils/cpputilsshared/cpputilsformat/libcpputilsformat.a \
+	common/libcommon.a
 
 test_cpputilsshared_LDADD = cpputils/cpputilsshared/cpputilsformat/libcpputilsformat.a \
 	cpputils/io/libcpputilsio.a \
