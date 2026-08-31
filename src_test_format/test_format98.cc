@@ -2,30 +2,106 @@
 #include <iostream>
 #include <string.h>
 #include <stdio.h>
+#include <set>
+#include <arg.h>
 #include <format1.h>
 #include <ColoredOutput.h>
+#include <ColBuilder.h>
+#include <string_utils.h>
+#include <OutDebug.h>
 
 using namespace Tools;
 
 static ColoredOutput colored_output;
 
 #define TEST( a, b ) \
- aa = a; b; \
- bb = buffer; \
- std::cout << aa << "\t==\t" << bb << "\t: "; \
- if( aa == bb ) \
-	 std::cout << colored_output.color_output( colored_output.GREEN, "true" ); \
- else \
-	 std::cout <<  colored_output.color_output( colored_output.RED, "false" ); \
- std::cout << std::endl;
+ do { \
+   idx++; \
+   if( !these_testcases_only.empty() && !these_testcases_only.count( idx ) ) { \
+     break; \
+   } \
+   aa = a; \
+   b; \
+   bb = buffer; \
+   const bool ok = (aa == bb); \
+   col.addColData( COL_IDX, format( "% 2d", idx ) ); \
+   col.addColData( COL_TEST, #a ); \
+   col.addColData( COL_RESULT, aa ); \
+   col.addColData( COL_EXPECTED, bb ); \
+   if( ok ) { \
+     col.addColData( COL_TEST_RES, colored_output.color_output( colored_output.GREEN, "succeeded" ) ); \
+   } else { \
+     col.addColData( COL_TEST_RES, colored_output.color_output( colored_output.RED, "failed" ) ); \
+     something_failed = true; \
+   } \
+ } while(0)
 
 
 int main( int argc, char **argv )
 {
+  Arg::Arg arg( argc, argv );
+  arg.addPrefix( "-" );
+  arg.addPrefix( "--" );
+
+  Arg::OptionChain oc_info;
+  arg.addChainR(&oc_info);
+  oc_info.setMinMatch(1);
+  oc_info.setContinueOnMatch( false );
+  oc_info.setContinueOnFail( true );
+
+  Arg::FlagOption o_help( "h" );
+  o_help.addName( "help" );
+  o_help.setDescription( "Show this page" );
+  oc_info.addOptionR( &o_help );
+
+  Arg::FlagOption o_debug("d");
+  o_debug.addName( "debug" );
+  o_debug.setDescription("print debugging messages");
+  o_debug.setRequired(false);
+  arg.addOptionR( &o_debug );
+
+  Arg::IntOption o_testcase("t");
+  o_testcase.addName( "testcase" );
+  o_testcase.setDescription("run testcase 37 38 ...");
+  o_testcase.setRequired(false);
+  arg.addOptionR( &o_testcase );
+
+  if( !arg.parse() )
+  {
+    std::cout << arg.getHelp(5,20,30, 80 ) << std::endl;
+    return 1;
+  }
+
+  if( o_debug.getState() )
+  {
+    Tools::x_debug = new OutDebug();
+  }
+
+  if( o_help.getState() ) {
+    std::cout << arg.getHelp(5,20,30, 80 ) << std::endl;
+    return 1;
+  }
+
  // minimal_init( argc, argv, "", false, true );
 
   char buffer[250];
   std::string aa, bb;
+  ColBuilder col;
+
+  const int COL_IDX      = col.addCol( "Idx" );
+  const int COL_TEST     = col.addCol( "Test" );
+  const int COL_RESULT   = col.addCol( "Result" );
+  const int COL_EXPECTED = col.addCol( "Expected" );
+  const int COL_TEST_RES = col.addCol( "Test Result" );
+
+  unsigned idx = 0;
+  bool something_failed = false;
+  std::set<int> these_testcases_only;
+
+  const std::vector<std::string> & testcases = *o_testcase.getValues();
+  for( std::vector<std::string>::const_iterator it = testcases.begin(); it != testcases.end(); ++it ) {
+    these_testcases_only.insert(s2x<int>(*it,0));
+  }
 
   try {
       TEST( format ("%s", "String" ),                 sprintf( buffer, "%s", "String" ));
@@ -74,7 +150,14 @@ int main( int argc, char **argv )
       TEST( format( "% 9d", 51 ),  	  				        sprintf( buffer, "% 9d", 51 ) );
       TEST( format("% 10s", "HALLO" ),                sprintf( buffer, "% 10s", "HALLO" ) );
       TEST( format("%-10s", "HALLO" ),                sprintf( buffer, "%-10s", "HALLO" ) );
-      std::cout << std::endl;
+
+      std::cout << col.toString() << std::endl;
+
+      if( something_failed ) {
+        std::cout << "Complete result: " << colored_output.color_output( colored_output.RED, "FAILED!!" ) << std::endl;
+      } else {
+        std::cout << "Complete result: " << colored_output.color_output( colored_output.GREEN, "succeeded" ) << std::endl;
+      }
 
 
   } catch( std::exception & error ) {

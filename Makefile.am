@@ -156,8 +156,10 @@ test_format11_LDADD = cpputils/cpputilsshared/cpputilsformat/libcpputilsformat.a
 	cpputils/cpputilsshared/libcpputilsshared.a \
 	common/libcommon.a
 
-test_format98_LDADD = cpputils/cpputilsshared/cpputilsformat/libcpputilsformat.a \
-	cpputils/io/libcpputilsio.a
+test_format98_LDADD = cpputils/io/libcpputilsio.a \
+	cpputils/cpputilsshared/libcpputilsshared.a \
+	cpputils/cpputilsshared/cpputilsformat/libcpputilsformat.a \
+	common/libcommon.a
 
 test_wformat_LDADD = cpputils/cpputilsshared/cpputilsformat/libcpputilsformat.a \
 	cpputils/io/libcpputilsio.a \
